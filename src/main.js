@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import gsap from 'gsap';
 
 // Scene setup
 const scene = new THREE.Scene();
@@ -55,8 +56,10 @@ for (let i = 0; i < 4; i++) {
   mesh.position.z = Math.sin(angle) * orbitRadius;
   spheres.add(mesh);
 }
-spheres.rotation.x = 0.26;
+spheres.rotation.x = 0.15;
+spheres.position.y = -0.8;
 scene.add(spheres);
+
 
 
 // Handle window resize
