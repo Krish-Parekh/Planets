@@ -17,9 +17,9 @@ camera.position.z = 9;
 
 // Renderer setup
 const canvas = document.querySelector('canvas');
-const renderer = new THREE.WebGLRenderer({ 
-    canvas,
-    antialias: true 
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true
 });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(window.devicePixelRatio);
@@ -57,6 +57,7 @@ const textures = [
   "./venus/map.jpg",
   "./volcanic/color.png"
 ]
+const sphereMeshes = [];
 
 for (let i = 0; i < 4; i++) {
 
@@ -81,6 +82,7 @@ for (let i = 0; i < 4; i++) {
   mesh.position.x = Math.cos(angle) * orbitRadius;
   mesh.position.z = Math.sin(angle) * orbitRadius;
   spheres.add(mesh);
+  sphereMeshes.push(mesh);
 }
 spheres.rotation.x = 0.15;
 spheres.position.y = -0.8;
@@ -96,10 +98,76 @@ window.addEventListener('resize', () => {
   renderer.setPixelRatio(window.devicePixelRatio);
 });
 
+let lastWheelTime = 0;
+const wheelDelay = 500;
+let scrollCount = 0;
+const planetDescriptions = [
+  "Our blue home, rich with water and life.",
+  "Scilla's icy plains shimmer under dim starlight.",
+  "Volcanic world with fiery rivers and ash-filled skies.",
+  "Venus cloaked in thick clouds and scorching heat."
+];
+const descEl = document.querySelector('.planet-desc');
+if (descEl) {
+  descEl.textContent = planetDescriptions[0];
+}
+
+window.addEventListener("wheel", (event) => {
+  const currentTime = Date.now();
+
+  if (currentTime - lastWheelTime >= wheelDelay) {
+    scrollCount++;
+
+    lastWheelTime = currentTime;
+    const direction = event.deltaY > 0 ? "down" : "up";
+
+    scrollCount = (scrollCount) % 4;
+    
+    console.log(scrollCount);
+    const headings = document.querySelectorAll(".heading");
+    
+    gsap.to(headings, {
+      duration: 1,
+      y: `-=${100}%`,
+      ease: "power2.inOut",
+    });
+
+    gsap.to(spheres.rotation, {
+      duration: 1,
+      y: `-=${Math.PI / 2}` ,
+      ease: "power2.inOut",
+    })
+
+    if (scrollCount === 0) {
+      gsap.to(headings, {
+        duration: 1,
+        y: 0,
+        ease: "power2.inOut",
+      })
+    }
+
+    if (descEl) {
+      const index = scrollCount % planetDescriptions.length;
+      gsap.to(descEl, { opacity: 0, duration: 0.35, ease: "power2.out", onComplete: () => {
+        descEl.textContent = planetDescriptions[index];
+        gsap.to(descEl, { opacity: 1, duration: 0.5, ease: "power2.inOut" });
+      }});
+    }
+  }
+
+
+}, { passive: false });
+
+
+const clock = new THREE.Clock();
 // Animation loop
 function animate() {
   requestAnimationFrame(animate);
-  
+
+  for (let i = 0; i < sphereMeshes.length; i++) {
+    sphereMeshes[i].rotation.y = clock.getElapsedTime() * 0.025;
+  }
+
   // Update controls
   controls.update();
 

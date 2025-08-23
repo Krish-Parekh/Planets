@@ -10,7 +10,22 @@
 </head>
 
 <body>
-  <canvas></canvas>
+  <div class="w-full h-screen bg-black overflow-hidden">
+    <div class="w-full h-screen absolute top-0 left-0 z-[2] text-white">
+      <div class="absolute top-[8%] left-1/2 -translate-x-1/2 text-center">
+        <div class="w-full h-[9em] overflow-hidden">
+          <h1 class="h-full text-5xl md:text-9xl font-bold font-light font-serif tracking-tighter heading">Earth</h1>
+          <h1 class="h-full text-5xl md:text-9xl font-bold font-light font-serif tracking-tighter heading">Scilla</h1>
+          <h1 class="h-full text-5xl md:text-9xl font-bold font-light font-serif tracking-tighter heading">Volcanic</h1>
+          <h1 class="h-full text-5xl md:text-9xl font-bold font-light font-serif tracking-tighter heading">Venus</h1>
+        </div>
+        <p class="text-md planet-desc font-serif">Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+        <div class="w-96 h-px bg-gradient-to-r from-transparent via-white to-transparent mt-4 opacity-50 animate-pulse hidden md:block cursor-none mx-auto"></div>
+      </div>
+    </div>
+    <canvas></canvas>
+  </div>
+
   <script type="module" src="src/main.js"></script>
 </body>
 
