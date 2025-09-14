@@ -10,12 +10,16 @@ import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
 import gsap from 'gsap';
 
 const dom = {
+  loadingText: document.getElementById('loading-text'),
   loadingScreen: document.getElementById('loading-screen'),
   descEl: document.querySelector('.planet-desc'),
   canvas: document.querySelector('canvas'),
   audioToggle: document.getElementById('audio-toggle'),
   audioOnIcon: document.getElementById('audio-on-icon'),
   audioOffIcon: document.getElementById('audio-off-icon'),
+  audioChoice: document.getElementById('audio-choice-buttons'),
+  enterWithAudio: document.getElementById('enter-with-audio'),
+  enterWithoutAudio: document.getElementById('enter-without-audio'),
 };
 
 const audio = {
@@ -40,7 +44,8 @@ let currentProgress = 0;
 let scrollCount = 0;
 let isAnimating = false;
 let currentAudio = null;
-let isAudioEnabled = true;
+let isAudioEnabled = localStorage.getItem('audioEnabled') !== 'false';
+let audioChoiceBound = false;
 
 const planetDescriptions = [
   'Our blue home, rich with water and life.',
@@ -84,8 +89,10 @@ function toggleAudio() {
     currentAudio.pause();
     currentAudio.currentTime = 0;
     currentAudio = null;
+    localStorage.setItem('audioEnabled', 'false');
   } else if (isAudioEnabled) {
     playPlanetAudio(scrollCount);
+    localStorage.setItem('audioEnabled', 'true');
   }
 }
 
@@ -135,19 +142,14 @@ function initLoadingManager() {
       },
       onComplete: () => {
         if (!loadingScreen) return;
-        gsap.to(loadingScreen, {
-          opacity: 0,
-          duration: 0.6,
-          ease: 'power2.inOut',
-          onComplete: () => {
-            dom.audioToggle.style.display = 'block';
-            loadingScreen.style.display = 'none';
-            loadingScreen.style.opacity = '1';
-            if (isAudioEnabled) {
-              playPlanetAudio(scrollCount);
-            }
-          },
-        });
+        // Show audio choice buttons and enable interactions
+        if (dom.audioChoice) {
+          dom.audioChoice.classList.remove('hidden');
+          dom.audioChoice.classList.add('flex');
+        }
+        dom.loadingText.classList.add('hidden');
+        loadingScreen.style.pointerEvents = 'auto';
+        initAudioChoice();
       },
     });
   };
@@ -262,6 +264,7 @@ function playPlanetAudio(planetIndex) {
     currentAudio = audioElement;
     audioElement.loop = true;
     audioElement.volume = 0.5;
+    audioElement.autoplay = true;
     audioElement.play().catch(error => {
       console.log('Audio play failed:', error);
     });
@@ -368,3 +371,52 @@ function init() {
 }
 
 init();
+
+function initAudioChoice() {
+  if (audioChoiceBound) return;
+  audioChoiceBound = true;
+  if (dom.enterWithAudio) {
+    dom.enterWithAudio.addEventListener('click', () => {
+      isAudioEnabled = true;
+      localStorage.setItem('audioEnabled', 'true');
+      updateAudioToggleIcon();
+      if (dom.loadingScreen) {
+        gsap.to(dom.loadingScreen, {
+          opacity: 0,
+          duration: 0.6,
+          ease: 'power2.inOut',
+          onComplete: () => {
+            dom.audioToggle.style.display = 'block';
+            dom.loadingScreen.style.display = 'none';
+            dom.loadingScreen.style.opacity = '1';
+            playPlanetAudio(scrollCount);
+          },
+        });
+      }
+    });
+  }
+  if (dom.enterWithoutAudio) {
+    dom.enterWithoutAudio.addEventListener('click', () => {
+      isAudioEnabled = false;
+      localStorage.setItem('audioEnabled', 'false');
+      updateAudioToggleIcon();
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
+      if (dom.loadingScreen) {
+        gsap.to(dom.loadingScreen, {
+          opacity: 0,
+          duration: 0.6,
+          ease: 'power2.inOut',
+          onComplete: () => {
+            dom.audioToggle.style.display = 'block';
+            dom.loadingScreen.style.display = 'none';
+            dom.loadingScreen.style.opacity = '1';
+          },
+        });
+      }
+    });
+  }
+}

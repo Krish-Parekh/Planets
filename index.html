@@ -62,8 +62,27 @@
     </div>
   </div>
   <div id="loading-screen"
-    class="absolute bg-neutral-950 top-0 left-0 w-screen h-screen z-10 flex items-center justify-center">
-    <h1 class="text-white text-4xl md:text-9xl font-bold font-serif pointer-events-none tracking-tighter">Loading...0% </h1>
+    class="absolute bg-neutral-950 top-0 left-0 w-screen h-screen z-10 flex flex-col items-center justify-center">
+    <h1 id="loading-text" class="text-white text-4xl md:text-9xl font-bold font-serif pointer-events-none tracking-tighter mb-8">
+      Loading...0% </h1>
+
+    <div id="audio-choice-buttons" class="hidden w-full justify-center items-center gap-8">
+      <button id="enter-with-audio"
+        class="group relative inline-block overflow-hidden border border-white px-8 py-3 focus:ring-3 focus:outline-hidden">
+        <span class="absolute inset-y-0 left-0 w-[2px] bg-white transition-all group-hover:w-full"></span>
+
+        <span class="relative text-lg font-medium font-serif text-white transition-colors group-hover:text-black">
+          Enter with music
+        </span>
+      </button>
+      <button id="enter-without-audio"
+        class="group relative inline-block overflow-hidden border border-white px-8 py-3 focus:ring-3 focus:outline-hidden">
+        <span class="absolute inset-y-0 right-0 w-[2px] bg-white transition-all group-hover:w-full"></span>
+        <span class="relative text-lg font-medium font-serif text-white transition-colors group-hover:text-black">
+          Enter without music
+        </span>
+      </button>
+    </div>
   </div>
 
   <div id="main" class="w-full h-screen bg-black overflow-hidden pointer-events-none">
