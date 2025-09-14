@@ -94,8 +94,13 @@ function initLoadingManager() {
   const manager = three.manager;
 
   manager.onStart = () => {
-    if (loadingScreen) loadingScreen.style.display = 'flex';
+    if (loadingScreen) {
+      loadingScreen.style.display = 'flex';
+      loadingScreen.style.pointerEvents = 'none';
+      dom.audioToggle.style.display = 'none';
+    }
     currentProgress = 0;
+
   };
 
   const tweenState = { progress: 0 };
@@ -135,6 +140,7 @@ function initLoadingManager() {
           duration: 0.6,
           ease: 'power2.inOut',
           onComplete: () => {
+            dom.audioToggle.style.display = 'block';
             loadingScreen.style.display = 'none';
             loadingScreen.style.opacity = '1';
             if (isAudioEnabled) {
