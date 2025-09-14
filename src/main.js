@@ -13,6 +13,9 @@ const dom = {
   loadingScreen: document.getElementById('loading-screen'),
   descEl: document.querySelector('.planet-desc'),
   canvas: document.querySelector('canvas'),
+  audioToggle: document.getElementById('audio-toggle'),
+  audioOnIcon: document.getElementById('audio-on-icon'),
+  audioOffIcon: document.getElementById('audio-off-icon'),
 };
 
 const audio = {
@@ -37,6 +40,7 @@ let currentProgress = 0;
 let scrollCount = 0;
 let isAnimating = false;
 let currentAudio = null;
+let isAudioEnabled = true;
 
 const planetDescriptions = [
   'Our blue home, rich with water and life.',
@@ -50,6 +54,38 @@ const planetAudioKeys = ['earth', 'scilla', 'volcanic', 'venus'];
 function initDOM() {
   if (dom.descEl) {
     dom.descEl.textContent = planetDescriptions[0];
+  }
+
+  // Initialize audio toggle
+  updateAudioToggleIcon();
+  
+  if (dom.audioToggle) {
+    dom.audioToggle.addEventListener('click', toggleAudio);
+  }
+}
+
+function updateAudioToggleIcon() {
+  if (dom.audioOnIcon && dom.audioOffIcon) {
+    if (isAudioEnabled) {
+      dom.audioOnIcon.style.display = 'block';
+      dom.audioOffIcon.style.display = 'none';
+    } else {
+      dom.audioOnIcon.style.display = 'none';
+      dom.audioOffIcon.style.display = 'block';
+    }
+  }
+}
+
+function toggleAudio() {
+  isAudioEnabled = !isAudioEnabled;
+  updateAudioToggleIcon();
+  
+  if (!isAudioEnabled && currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  } else if (isAudioEnabled) {
+    playPlanetAudio(scrollCount);
   }
 }
 
@@ -101,7 +137,9 @@ function initLoadingManager() {
           onComplete: () => {
             loadingScreen.style.display = 'none';
             loadingScreen.style.opacity = '1';
-            playPlanetAudio(scrollCount);
+            if (isAudioEnabled) {
+              playPlanetAudio(scrollCount);
+            }
           },
         });
       },
@@ -204,6 +242,8 @@ function onResize() {
 }
 
 function playPlanetAudio(planetIndex) {
+  if (!isAudioEnabled) return;
+  
   if (currentAudio) {
     currentAudio.pause();
     currentAudio.currentTime = 0;
