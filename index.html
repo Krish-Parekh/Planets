@@ -5,22 +5,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Planets - Interactive Three.js Experience</title>
-  <meta name="description" content="An interactive Three.js scene showcasing four planets arranged on an orbit with a starfield background and smooth scroll-driven transitions. Explore Earth, Scilla, Volcanic worlds, and Venus in this immersive WebGL experience.">
-  <meta name="keywords" content="Three.js, WebGL, planets, interactive, 3D, space, astronomy, Earth, Venus, volcanic, Scilla">
-  <meta name="author" content="Planets Project">
-  
+
+  <meta name="title" content="Planets - Interactive Three.js Experience">
+  <meta name="description"
+    content="An interactive Three.js scene showcasing four planets arranged on an orbit with a starfield background and smooth scroll-driven transitions. Explore Earth, Scilla, Volcanic worlds, and Venus in this immersive WebGL experience.">
+  <meta name="keywords"
+    content="Three.js, WebGL, planets, interactive, 3D, space, astronomy, Earth, Venus, volcanic, Scilla, solar system, space exploration, interactive planets, 3D visualization, astronomy simulation">
+  <meta name="author" content="Krish Parekh - Planets Project">
+  <meta name="robots" content="index, follow">
+  <meta name="language" content="English">
+  <meta name="revisit-after" content="7 days">
+
   <meta property="og:type" content="website">
   <meta property="og:url" content="">
   <meta property="og:title" content="Planets - Interactive Three.js Experience">
-  <meta property="og:description" content="An interactive Three.js scene showcasing four planets arranged on an orbit with a starfield background and smooth scroll-driven transitions. Explore Earth, Scilla, Volcanic worlds, and Venus in this immersive WebGL experience.">
+  <meta property="og:description"
+    content="An interactive Three.js scene showcasing four planets arranged on an orbit with a starfield background and smooth scroll-driven transitions. Explore Earth, Scilla, Volcanic worlds, and Venus in this immersive WebGL experience.">
   <meta property="og:image" content="./public/planets.png">
-  
-  
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Interactive 3D planets scene with Earth, Scilla, Volcanic world, and Venus">
+  <meta property="og:site_name" content="Planets Interactive Experience">
+  <meta property="og:locale" content="en_US">
+
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="">
+  <meta property="twitter:title" content="Planets - Interactive Three.js Experience">
+  <meta property="twitter:description"
+    content="An interactive Three.js scene showcasing four planets arranged on an orbit with a starfield background and smooth scroll-driven transitions. Explore Earth, Scilla, Volcanic worlds, and Venus in this immersive WebGL experience.">
+  <meta property="twitter:image" content="./public/planets.png">
+  <meta property="twitter:image:alt"
+    content="Interactive 3D planets scene with Earth, Scilla, Volcanic world, and Venus">
+
+  <meta name="theme-color" content="#000000">
+  <meta name="msapplication-TileColor" content="#000000">
+  <meta name="application-name" content="Planets Interactive Experience">
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./src/style.css">
 </head>
 
 <body>
+  <audio controls>
+    <source src="./earth.mp3" type="audio/mpeg">
+  </audio>
   <div id="loading-screen"
     class="absolute bg-neutral-950 top-0 left-0 w-screen h-screen z-10 flex items-center justify-center">
     <h1 class="text-white text-4xl md:text-9xl font-bold font-serif tracking-tighter">Loading...0% </h1>
@@ -29,13 +57,13 @@
   <div id="main" class="w-full h-screen bg-black overflow-hidden">
     <div class="w-full h-screen absolute top-0 left-0 z-[2] text-white">
       <div class="absolute top-[8%] left-1/2 -translate-x-1/2 text-center">
-        <div class="w-full h-[9em] overflow-hidden">
+        <div class="w-full h-[4em]  md:h-[9em] overflow-hidden">
           <h1 class="h-full text-5xl md:text-9xl font-bold font-light font-serif tracking-tighter heading">Earth</h1>
           <h1 class="h-full text-5xl md:text-9xl font-bold font-light font-serif tracking-tighter heading">Scilla</h1>
           <h1 class="h-full text-5xl md:text-9xl font-bold font-light font-serif tracking-tighter heading">Volcanic</h1>
           <h1 class="h-full text-5xl md:text-9xl font-bold font-light font-serif tracking-tighter heading">Venus</h1>
         </div>
-        <p class="text-md planet-desc font-serif">Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
+        <p class="text-md planet-desc font-serif"></p>
         <div
           class="w-96 h-px bg-gradient-to-r from-transparent via-white to-transparent mt-4 opacity-50 animate-pulse hidden md:block cursor-none mx-auto">
         </div>

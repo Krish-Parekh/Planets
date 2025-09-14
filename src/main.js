@@ -1,3 +1,10 @@
+/**
+ * Earth - Calm Space Ambient by Universfield -- https://freesound.org/s/699214/ -- License: Attribution 4.0
+ * Volcanic - Simulated underground lava #3.wav by Timbre -- https://freesound.org/s/98858/ -- License: Attribution NonCommercial 4.0
+ * Volcanic - blarg.flac by tim.kahn -- https://freesound.org/s/67887/ -- License: Attribution 4.0
+ * Scilla Avalanche by Patrick_Corra -- https://freesound.org/s/500863/ -- License: Attribution 4.0
+ * Venus - surface of the sun.wav by squidge316 -- https://freesound.org/s/404926/ -- License: Creative Commons 0
+ */
 import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
 import gsap from 'gsap';
@@ -7,6 +14,13 @@ const dom = {
   descEl: document.querySelector('.planet-desc'),
   canvas: document.querySelector('canvas'),
 };
+
+const audio = {
+  'earth': new Audio('./music/earth.mp3'),
+  'scilla': new Audio('./music/scilla.mp3'),
+  'volcanic': new Audio('./music/volcanic.mp3'),
+  'venus': new Audio('./music/venus.mp3'),
+}
 
 const three = {
   scene: new THREE.Scene(),
@@ -22,6 +36,7 @@ const three = {
 let currentProgress = 0;
 let scrollCount = 0;
 let isAnimating = false;
+let currentAudio = null;
 
 const planetDescriptions = [
   'Our blue home, rich with water and life.',
@@ -29,6 +44,8 @@ const planetDescriptions = [
   'Volcanic world with fiery rivers and ash-filled skies.',
   'Venus cloaked in thick clouds and scorching heat.',
 ];
+
+const planetAudioKeys = ['earth', 'scilla', 'volcanic', 'venus'];
 
 function initDOM() {
   if (dom.descEl) {
@@ -84,6 +101,7 @@ function initLoadingManager() {
           onComplete: () => {
             loadingScreen.style.display = 'none';
             loadingScreen.style.opacity = '1';
+            playPlanetAudio(scrollCount);
           },
         });
       },
@@ -138,7 +156,7 @@ function createStars() {
   });
 
   const starMesh = new THREE.Mesh(starGeometry, starMaterial);
-  starMesh.frustumCulled = false; // sky dome should not be culled
+  starMesh.frustumCulled = false;
   three.scene.add(starMesh);
 }
 
@@ -151,25 +169,20 @@ function createPlanets() {
 
   const textures = ['./csilla/color.png', './earth/map.jpg', './venus/map.jpg', './volcanic/color.png'];
 
-  // Reuse single geometry to save memory (you already did so implicitly per planet; keep one shared instance)
   const sharedGeometry = new THREE.SphereGeometry(radius, segments, segments);
 
   for (let i = 0; i < 4; i++) {
     const texture = three.textureLoader.load(textures[i], (t) => {
-      t.colorSpace = THREE.SRGBColorSpace; // color textures are sRGB
-      t.anisotropy = 4; // optional
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 4;
     });
 
     const material = new THREE.MeshStandardMaterial({ map: texture, metalness: 0, roughness: 1 });
 
     const mesh = new THREE.Mesh(sharedGeometry, material);
 
-    // Initial placement
     const angle = (i / 4) * Math.PI * 2;
     mesh.position.set(Math.cos(angle) * orbitRadius, 0, Math.sin(angle) * orbitRadius);
-
-    // If only rotating via group, lock transforms for static meshes
-    // mesh.matrixAutoUpdate = false; mesh.updateMatrix();
 
     three.spheresGroup.add(mesh);
     three.sphereMeshes.push(mesh);
@@ -188,6 +201,25 @@ function onResize() {
 
   const DPR_CAP = 1.5;
   three.renderer.setPixelRatio(Math.min(window.devicePixelRatio, DPR_CAP));
+}
+
+function playPlanetAudio(planetIndex) {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+  }
+
+  const audioKey = planetAudioKeys[planetIndex];
+  const audioElement = audio[audioKey];
+
+  if (audioElement) {
+    currentAudio = audioElement;
+    audioElement.loop = true;
+    audioElement.volume = 0.5;
+    audioElement.play().catch(error => {
+      console.log('Audio play failed:', error);
+    });
+  }
 }
 
 function updatePlanet(direction) {
@@ -234,6 +266,10 @@ function updatePlanet(direction) {
       })
       .to(dom.descEl, { opacity: 1, duration: 0.5, ease: 'power2.inOut' }, '<0.1');
   }
+
+  tl.add(() => {
+    playPlanetAudio(scrollCount);
+  }, '<0.2');
 }
 
 function bindEvents() {
