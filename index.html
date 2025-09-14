@@ -10,7 +10,12 @@
 </head>
 
 <body>
-  <div class="w-full h-screen bg-black overflow-hidden">
+  <div id="loading-screen"
+    class="absolute bg-neutral-950 top-0 left-0 w-screen h-screen z-10 flex items-center justify-center">
+    <h1 class="text-white text-9xl font-bold font-serif tracking-tighter">Loading...</h1>
+  </div>
+
+  <div id="main" class="w-full h-screen bg-black overflow-hidden">
     <div class="w-full h-screen absolute top-0 left-0 z-[2] text-white">
       <div class="absolute top-[8%] left-1/2 -translate-x-1/2 text-center">
         <div class="w-full h-[9em] overflow-hidden">
@@ -20,7 +25,17 @@
           <h1 class="h-full text-5xl md:text-9xl font-bold font-light font-serif tracking-tighter heading">Venus</h1>
         </div>
         <p class="text-md planet-desc font-serif">Lorem ipsum dolor sit amet consectetur adipisicing elit.</p>
-        <div class="w-96 h-px bg-gradient-to-r from-transparent via-white to-transparent mt-4 opacity-50 animate-pulse hidden md:block cursor-none mx-auto"></div>
+        <div
+          class="w-96 h-px bg-gradient-to-r from-transparent via-white to-transparent mt-4 opacity-50 animate-pulse hidden md:block cursor-none mx-auto">
+        </div>
+      </div>
+
+      <!-- Scroll indicator -->
+      <div class="absolute bottom-8 w-full flex flex-col justify-center items-center text-center">
+        <p class="text-sm font-serif opacity-70 mb-2 ">Scroll to explore</p>
+        <div class="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center">
+          <div class="w-1 h-3 bg-white/50 rounded-full mt-2 animate-bounce"></div>
+        </div>
       </div>
     </div>
     <canvas></canvas>

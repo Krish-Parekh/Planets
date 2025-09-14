@@ -1,13 +1,57 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
 import gsap from 'gsap';
 
-// Scene setup
 const scene = new THREE.Scene();
+const manager = new THREE.LoadingManager();
+const loadingScreen = document.getElementById('loading-screen');
 
-// Camera setup
+let currentProgress = 0;
+
+manager.onStart = () => {
+  loadingScreen.style.display = 'flex';
+  currentProgress = 0;
+}
+
+manager.onProgress = (item, loaded, total) => {
+  const targetProgress = (loaded / total) * 100;
+  
+  gsap.to({ progress: currentProgress }, {
+    progress: targetProgress,
+    duration: 0.8,
+    delay: 0.5,
+    ease: "power2.out",
+    onUpdate: function () {
+      currentProgress = this.targets()[0].progress;
+      loadingScreen.querySelector('h1').textContent = `Loading... ${currentProgress.toFixed(1)}%`;
+    }
+  });
+}
+
+manager.onLoad = () => {
+  gsap.to({ progress: currentProgress }, {
+    progress: 100,
+    duration: 1,
+    delay: 0.5,
+    ease: "power2.out",
+    onUpdate: function () {
+      currentProgress = this.targets()[0].progress;
+      loadingScreen.querySelector('h1').textContent = `Loading... ${currentProgress.toFixed(1)}%`;
+    },
+    onComplete: () => {
+      gsap.to(loadingScreen, {
+        opacity: 0,
+        duration: 0.8,
+        ease: "power2.inOut",
+        onComplete: () => {
+          loadingScreen.style.display = 'none';
+          loadingScreen.style.opacity = '1';
+        }
+      });
+    }
+  });
+}
+
 const camera = new THREE.PerspectiveCamera(
   25,
   window.innerWidth / window.innerHeight,
@@ -16,28 +60,24 @@ const camera = new THREE.PerspectiveCamera(
 );
 camera.position.z = 9;
 
-// Renderer setup
 const canvas = document.querySelector('canvas');
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: true
 });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-// Orbit controls
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.dampingFactor = 0.05;
 
-const loader = new RGBELoader();
+const loader = new RGBELoader(manager);
 loader.load("https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/moonlit_golf_4k.hdr", (texture) => {
   texture.mapping = THREE.EquirectangularReflectionMapping;
   scene.environment = texture;
 });
 
+const textureLoader = new THREE.TextureLoader(manager);
 
-const starTexture = new THREE.TextureLoader().load("./stars.jpg");
+const starTexture = textureLoader.load("./stars.jpg");
 starTexture.colorSpace = THREE.SRGBColorSpace;
 const starGeometry = new THREE.SphereGeometry(50, 64, 64);
 const starMaterial = new THREE.MeshStandardMaterial({ map: starTexture, side: THREE.BackSide, opacity: 0.5 });
@@ -48,7 +88,6 @@ scene.add(starMesh);
 const radius = 1.3;
 const segments = 64;
 const orbitRadius = 4.5;
-const colors = [0x00ff00, 0x0000ff, 0xff00ff, 0xffff00];
 const spheres = new THREE.Group();
 
 
@@ -62,7 +101,7 @@ const sphereMeshes = [];
 
 for (let i = 0; i < 4; i++) {
 
-  const texture = new THREE.TextureLoader().load(textures[i]);
+  const texture = textureLoader.load(textures[i]);
   texture.colorSpace = THREE.SRGBColorSpace;
   const geometry = new THREE.SphereGeometry(radius, segments, segments);
   const material = new THREE.MeshStandardMaterial({ map: texture });
@@ -91,77 +130,90 @@ scene.add(spheres);
 
 
 
-// Handle window resize
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 });
 
-let lastWheelTime = 0;
-const wheelDelay = 500;
 let scrollCount = 0;
+let isAnimating = false;
+
 const planetDescriptions = [
   "Our blue home, rich with water and life.",
   "Scilla's icy plains shimmer under dim starlight.",
   "Volcanic world with fiery rivers and ash-filled skies.",
   "Venus cloaked in thick clouds and scorching heat."
 ];
+
 const descEl = document.querySelector('.planet-desc');
 if (descEl) {
   descEl.textContent = planetDescriptions[0];
 }
 
-window.addEventListener("wheel", (event) => {
-  const currentTime = Date.now();
-
-  if (currentTime - lastWheelTime >= wheelDelay) {
-    scrollCount++;
-
-    lastWheelTime = currentTime;
-    const direction = event.deltaY > 0 ? "down" : "up";
-
-    scrollCount = (scrollCount) % 4;
-    
-    console.log(scrollCount);
-    const headings = document.querySelectorAll(".heading");
-    
-    gsap.to(headings, {
-      duration: 1,
-      y: `-=${100}%`,
-      ease: "power2.inOut",
-    });
-
-    gsap.to(spheres.rotation, {
-      duration: 1,
-      y: `-=${Math.PI / 2}` ,
-      ease: "power2.inOut",
-    })
-
-    if (scrollCount === 0) {
-      gsap.to(headings, {
-        duration: 1,
-        y: 0,
-        ease: "power2.inOut",
-      })
-    }
-
-    if (descEl) {
-      const index = scrollCount % planetDescriptions.length;
-      gsap.to(descEl, { opacity: 0, duration: 0.35, ease: "power2.out", onComplete: () => {
-        descEl.textContent = planetDescriptions[index];
-        gsap.to(descEl, { opacity: 1, duration: 0.5, ease: "power2.inOut" });
-      }});
-    }
+function updatePlanet(direction) {
+  if (isAnimating) return;
+  
+  isAnimating = true;
+  
+  if (direction > 0) {
+    scrollCount = (scrollCount + 1) % 4;
+  } else {
+    scrollCount = (scrollCount - 1 + 4) % 4;
   }
 
+  const headings = document.querySelectorAll(".heading");
 
+  gsap.to(headings, {
+    duration: 1,
+    y: direction > 0 ? `-=${100}%` : `+=${100}%`,
+    ease: "power2.inOut",
+  });
+
+  gsap.to(spheres.rotation, {
+    duration: 1,
+    y: direction > 0 ? `-=${Math.PI / 2}` : `+=${Math.PI / 2}`,
+    ease: "power2.inOut",
+    onComplete: () => {
+      isAnimating = false;
+    }
+  });
+
+  if (scrollCount === 0 && direction > 0) {
+    gsap.to(headings, {
+      duration: 1,
+      y: 0,
+      ease: "power2.inOut",
+    });
+  } else if (scrollCount === 3 && direction < 0) {
+    gsap.to(headings, {
+      duration: 1,
+      y: `-300%`,
+      ease: "power2.inOut",
+    });
+  }
+
+  if (descEl) {
+    const index = scrollCount % planetDescriptions.length;
+    gsap.to(descEl, {
+      opacity: 0, duration: 0.35, ease: "power2.out", onComplete: () => {
+        descEl.textContent = planetDescriptions[index];
+        gsap.to(descEl, { opacity: 1, duration: 0.5, ease: "power2.inOut" });
+      }
+    });
+  }
+}
+
+window.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  
+  const direction = event.deltaY > 0 ? 1 : -1;
+  updatePlanet(direction);
 }, { passive: false });
 
 
 const clock = new THREE.Clock();
-// Animation loop
 function animate() {
   requestAnimationFrame(animate);
 
@@ -169,10 +221,6 @@ function animate() {
     sphereMeshes[i].rotation.y = clock.getElapsedTime() * 0.025;
   }
 
-  // Update controls
-  controls.update();
-
-  // Render the scene
   renderer.render(scene, camera);
 }
 
