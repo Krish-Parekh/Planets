@@ -47,6 +47,12 @@ let currentAudio = null;
 let isAudioEnabled = localStorage.getItem('audioEnabled') !== 'false';
 let audioChoiceBound = false;
 
+// Touch handling variables
+let touchStartY = 0;
+let touchLocked = false;
+const TOUCH_THRESHOLD = 50;
+const TOUCH_COOLDOWN_MS = 300;
+
 const planetDescriptions = [
   'Our blue home, rich with water and life.',
   "Scilla's icy plains shimmer under dim starlight.",
@@ -327,6 +333,7 @@ function bindEvents() {
   let wheelLocked = false;
   const WHEEL_COOLDOWN_MS = 300;
 
+  // Mouse wheel events for desktop
   window.addEventListener(
     'wheel',
     (event) => {
@@ -343,6 +350,29 @@ function bindEvents() {
     },
     { passive: false }
   );
+
+  // Touch events for mobile
+  window.addEventListener('touchstart', (event) => {
+    if (isAnimating || touchLocked) return;
+    touchStartY = event.touches[0].clientY;
+  }, { passive: true });
+
+  window.addEventListener('touchend', (event) => {
+    if (isAnimating || touchLocked) return;
+    
+    const touchEndY = event.changedTouches[0].clientY;
+    const deltaY = touchStartY - touchEndY;
+    
+    if (Math.abs(deltaY) > TOUCH_THRESHOLD) {
+      touchLocked = true;
+      const direction = deltaY > 0 ? 1 : -1;
+      updatePlanet(direction);
+      
+      setTimeout(() => {
+        touchLocked = false;
+      }, TOUCH_COOLDOWN_MS);
+    }
+  }, { passive: true });
 }
 
 function animate() {
