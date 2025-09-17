@@ -21,7 +21,7 @@
   <meta property="og:title" content="Planets - Interactive Three.js Experience">
   <meta property="og:description"
     content="An interactive Three.js scene showcasing four planets arranged on an orbit with a starfield background and smooth scroll-driven transitions. Explore Earth, Scilla, Volcanic worlds, and Venus in this immersive WebGL experience.">
-  <meta property="og:image" content="./public/planets.png">
+  <meta property="og:image" content="./planets.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Interactive 3D planets scene with Earth, Scilla, Volcanic world, and Venus">
@@ -33,7 +33,7 @@
   <meta property="twitter:title" content="Planets - Interactive Three.js Experience">
   <meta property="twitter:description"
     content="An interactive Three.js scene showcasing four planets arranged on an orbit with a starfield background and smooth scroll-driven transitions. Explore Earth, Scilla, Volcanic worlds, and Venus in this immersive WebGL experience.">
-  <meta property="twitter:image" content="./public/planets.png">
+  <meta property="twitter:image" content="./planets.png">
   <meta property="twitter:image:alt"
     content="Interactive 3D planets scene with Earth, Scilla, Volcanic world, and Venus">
 
@@ -41,7 +41,6 @@
   <meta name="msapplication-TileColor" content="#000000">
   <meta name="application-name" content="Planets Interactive Experience">
 
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./src/style.css">
 </head>
 
@@ -63,7 +62,8 @@
   </div>
   <div id="loading-screen"
     class="absolute bg-neutral-950 top-0 left-0 w-screen h-screen z-10 flex flex-col items-center justify-center">
-    <h1 id="loading-text" class="text-white text-4xl md:text-9xl font-bold font-serif pointer-events-none tracking-tighter mb-8">
+    <h1 id="loading-text"
+      class="text-white text-4xl md:text-9xl font-bold font-serif pointer-events-none tracking-tighter mb-8">
       Loading...0% </h1>
 
     <div id="audio-choice-buttons" class="hidden w-full flex-col md:flex-row justify-center items-center gap-8">
