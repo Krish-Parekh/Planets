@@ -30,3 +30,7 @@ npm run preview
 - Three.js
 - Texture Loader
 - HDRI
+
+## Author
+
+Built by [Krish Parekh](https://krishparekhdev.com), AI Engineer, Melbourne.
